@@ -6,25 +6,18 @@ class Player(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
 
-        image_loaded = False
+        # cesta k souboru relativně k tomuto modulu
+        base_dir = os.path.dirname(__file__)
+        image_rel = os.path.join(base_dir, "..", "img", "Cat_Mario.webp")
+        image_path = os.path.abspath(os.path.normpath(image_rel))
 
-        for name in ["Cat_Mario", "cat", "player", "kocka"]:
-            for ext in ["png", "jpg", "jpeg", "webp"]:
-                try:
-                    image_path = os.path.join("img", f"{name}.{ext}")
-                    self.image = pygame.image.load(image_path).convert_alpha()
-                    self.image = pygame.transform.scale(self.image, (PLAYER_WIDTH, PLAYER_HEIGHT))
-                    print(f"Načten obrázek hráče: {image_path}")
-                    image_loaded = True
-
-                    break
-                
-                except (pygame.error, FileNotFoundError):
-                    print(f"Player nebyl nalezen {pygame.error}")
-                    continue
-        
-        if not image_loaded:
-            self.image = pygame([PLAYER_WIDTH, PLAYER_HEIGHT])
+        try:
+            self.image = pygame.image.load(image_path).convert_alpha()
+            self.image = pygame.transform.scale(self.image, (PLAYER_WIDTH, PLAYER_HEIGHT))
+            print(f"Načten obrázek hráče: {image_path}")
+        except (pygame.error, FileNotFoundError, Exception) as e:
+            print(f"Nelze načíst '{image_path}': {e}. Používám fallback Surface.")
+            self.image = pygame.Surface((PLAYER_WIDTH, PLAYER_HEIGHT), pygame.SRCALPHA)
             self.image.fill(PLAYER_COLOR)
 
         self.rect = self.image.get_rect()
@@ -45,8 +38,8 @@ class Player(pygame.sprite.Sprite):
         
         if keys[pygame.K_LEFT]:
             self.velocity_x = -PLAYER_SPEED
-        
-        if keys[pygame.K_SPACE] and self.on_ground:
+
+        if keys[pygame.K_UP] and self.on_ground:
             self.velocity_y = -JUMP_POWER
             self.on_ground = False
 
@@ -79,6 +72,6 @@ class Player(pygame.sprite.Sprite):
         return False
 
     def draw(self, screen):
-        screen.blit(self.image, self.rect)       
+        screen.blit(self.image, self.rect)
 
 
